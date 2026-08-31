@@ -45,16 +45,27 @@ site hosted on **GitHub Pages**.
   scale) so the page reads as designed, not like an unstyled HTML dump.
 - **Text must stay readable on its background** — check contrast whenever a
   new color is introduced, especially against the dark theme surfaces.
-- **Aesthetic: minimal, dark, "Berlin techno club" mood.** Near-black
-  background (`--bg`), dark card surfaces (`--surface`/`--surface-2`), a
-  single lime/acid accent (`--accent`) used sparingly for primary actions and
-  active states, plus a small set of neon-but-muted semantic colors for
-  status (`--known`/`--unknown`) and difficulty (`--diff-easy`/`--diff-medium`/
+- **Aesthetic: minimal, "Berlin techno club" mood, in both a dark and a light
+  theme.** Dark is the default: near-black background (`--bg`), dark card
+  surfaces (`--surface`/`--surface-2`). Light is a proper alternate theme
+  (off-white background, white surfaces, darkened semantic colors for
+  contrast), not an afterthought — both are defined as CSS custom properties
+  on `:root` (dark) and `[data-theme="light"]` (light overrides), so new UI
+  must be styled with `var(--...)` tokens rather than hardcoded colors, or it
+  will break in one theme. A single lime/acid accent (`--accent`) is used
+  sparingly for primary actions and active states in both themes, plus a
+  small set of neon-but-muted semantic colors for status
+  (`--known`/`--unknown`) and difficulty (`--diff-easy`/`--diff-medium`/
   `--diff-hard`). Uppercase + letter-spacing on short UI chrome (nav, button,
   badge, label text) for an industrial/flyer feel; keep actual card content
   (questions/answers) in normal case for readability. Don't reintroduce
-  colorful gradients or a light theme — stay within this palette when adding
+  colorful gradients — stay within this palette (in either theme) when adding
   new UI.
+- **Theme toggle persists.** The user's light/dark choice is saved to
+  `localStorage` (`ai-dev-flashcards-theme`) and re-applied via an inline
+  blocking script in `<head>` (before `style.css` loads) to avoid a
+  flash-of-wrong-theme on reload. Keep that inline script in sync with
+  `script.js`'s theme logic if either changes.
 
 ## Testing / verification
 

@@ -4,11 +4,24 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>AI Dev Flashcards</title>
+<script>
+  (function () {
+    try {
+      var saved = localStorage.getItem("ai-dev-flashcards-theme");
+      if (saved === "light" || saved === "dark") {
+        document.documentElement.setAttribute("data-theme", saved);
+      }
+    } catch (err) {
+      /* localStorage unavailable; fall back to default dark theme */
+    }
+  })();
+</script>
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
 
 <header class="app-header">
+  <button id="theme-toggle" class="theme-toggle" type="button" aria-label="Switch to light theme">&#9728;</button>
   <h1>AI Dev Flashcards</h1>
   <p class="subtitle">Product development with AI &mdash; Claude, VS Code, Git &amp; GitHub</p>
   <nav class="view-switch">

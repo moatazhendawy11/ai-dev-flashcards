@@ -2,6 +2,7 @@
   "use strict";
 
   const STORAGE_KEY = "ai-dev-flashcards-deck";
+  const THEME_KEY = "ai-dev-flashcards-theme";
   const MAX_CARDS = 100;
 
   const DEFAULT_CARDS = [
@@ -425,8 +426,32 @@
     renderReview();
   });
 
+  // ---- Theme (light/dark) ----
+
+  const themeToggle = document.getElementById("theme-toggle");
+
+  function getTheme() {
+    return document.documentElement.getAttribute("data-theme") === "light" ? "light" : "dark";
+  }
+
+  function applyTheme(theme) {
+    document.documentElement.setAttribute("data-theme", theme);
+    themeToggle.textContent = theme === "light" ? "☾" : "☀";
+    themeToggle.setAttribute(
+      "aria-label",
+      theme === "light" ? "Switch to dark theme" : "Switch to light theme"
+    );
+  }
+
+  themeToggle.addEventListener("click", () => {
+    const next = getTheme() === "light" ? "dark" : "light";
+    applyTheme(next);
+    localStorage.setItem(THEME_KEY, next);
+  });
+
   // ---- Init ----
 
+  applyTheme(getTheme());
   renderManage();
   showView("manage");
 })();
