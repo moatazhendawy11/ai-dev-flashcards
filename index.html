@@ -126,6 +126,10 @@
           <input type="checkbox" id="filter-due" checked>
           Due only
         </label>
+        <label class="filter-label">
+          <input type="checkbox" id="type-answer-toggle">
+          Type my answer
+        </label>
         <button id="btn-shuffle" type="button" class="shuffle-btn">Shuffle</button>
       </div>
       <span id="review-progress" class="review-progress"></span>
@@ -144,11 +148,20 @@
           <div class="flashcard-face flashcard-back">
             <span class="face-label">Answer</span>
             <p id="card-answer-text"></p>
+            <div class="your-answer-block" id="your-answer-block" hidden>
+              <span class="face-sublabel">You answered</span>
+              <p id="your-answer-text"></p>
+            </div>
           </div>
         </div>
       </div>
 
-      <p class="flip-hint">Space/click to flip &middot; K known &middot; S still learning &middot; &larr;/&rarr; navigate</p>
+      <p class="flip-hint" id="flip-hint">Space/click to flip &middot; K known &middot; S still learning &middot; &larr;/&rarr; navigate</p>
+
+      <form id="type-answer-form" class="type-answer-form" hidden>
+        <input type="text" id="type-answer-input" placeholder="Type your answer&hellip;" autocomplete="off" aria-label="Type your answer">
+        <button type="submit" id="type-answer-check-btn">Check</button>
+      </form>
 
       <div class="review-actions">
         <button id="btn-still-learning" class="btn-unknown" type="button">Still Learning</button>

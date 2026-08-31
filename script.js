@@ -290,6 +290,12 @@
   const btnPrev = document.getElementById("btn-prev");
   const btnNext = document.getElementById("btn-next");
   const btnShuffle = document.getElementById("btn-shuffle");
+  const flipHint = document.getElementById("flip-hint");
+  const typeAnswerToggle = document.getElementById("type-answer-toggle");
+  const typeAnswerForm = document.getElementById("type-answer-form");
+  const typeAnswerInput = document.getElementById("type-answer-input");
+  const yourAnswerBlock = document.getElementById("your-answer-block");
+  const yourAnswerText = document.getElementById("your-answer-text");
 
   const statReviewedToday = document.getElementById("stat-reviewed-today");
   const statStreak = document.getElementById("stat-streak");
@@ -332,6 +338,7 @@
       reviewIndex = 0;
       isFlipped = false;
       shuffledOrder = null;
+      resetTypedAnswer();
       renderReview();
       viewReview.focus({ preventScroll: true });
     } else {
@@ -711,6 +718,12 @@
   let isFlipped = false;
   let shuffledOrder = null;
 
+  function resetTypedAnswer() {
+    typeAnswerInput.value = "";
+    yourAnswerBlock.hidden = true;
+    yourAnswerText.textContent = "";
+  }
+
   function getReviewBaseDeck() {
     const deckVal = reviewDeckFilter.value;
     let list = deckVal ? cards.filter((c) => c.deck === deckVal) : cards.slice();
@@ -740,6 +753,7 @@
     shuffledOrder = ids;
     reviewIndex = 0;
     isFlipped = false;
+    resetTypedAnswer();
     renderReview();
     announce("Deck shuffled");
   }
@@ -787,6 +801,10 @@
     btnPrev.disabled = reviewIndex === 0;
     btnNext.disabled = reviewIndex === deck.length - 1;
     btnShuffle.classList.toggle("active", Boolean(shuffledOrder));
+
+    const typingMode = typeAnswerToggle.checked;
+    flipHint.hidden = typingMode;
+    typeAnswerForm.hidden = !typingMode;
   }
 
   function flipCard() {
@@ -810,6 +828,7 @@
     const newDeck = getReviewDeck();
     if (reviewIndex >= newDeck.length) reviewIndex = Math.max(0, newDeck.length - 1);
     isFlipped = false;
+    resetTypedAnswer();
     renderReview();
     announce(quality >= 3 ? "Marked known" : "Marked still learning");
   }
@@ -818,6 +837,7 @@
     if (reviewIndex === 0) return;
     reviewIndex -= 1;
     isFlipped = false;
+    resetTypedAnswer();
     renderReview();
   }
 
@@ -826,8 +846,25 @@
     if (reviewIndex >= deck.length - 1) return;
     reviewIndex += 1;
     isFlipped = false;
+    resetTypedAnswer();
     renderReview();
   }
+
+  function checkTypedAnswer(event) {
+    if (event) event.preventDefault();
+    const value = typeAnswerInput.value.trim();
+    if (!value) return;
+    yourAnswerText.textContent = value;
+    yourAnswerBlock.hidden = false;
+    if (!isFlipped) flipCard();
+  }
+
+  typeAnswerForm.addEventListener("submit", checkTypedAnswer);
+
+  typeAnswerToggle.addEventListener("change", () => {
+    resetTypedAnswer();
+    renderReview();
+  });
 
   flashcard.addEventListener("click", flipCard);
 
@@ -884,6 +921,7 @@
   filterDueCheckbox.addEventListener("change", () => {
     reviewIndex = 0;
     isFlipped = false;
+    resetTypedAnswer();
     renderReview();
   });
 
@@ -891,6 +929,7 @@
     shuffledOrder = null;
     reviewIndex = 0;
     isFlipped = false;
+    resetTypedAnswer();
     renderReview();
   });
 

@@ -857,12 +857,73 @@ main {
   font-weight: 700;
 }
 
+.your-answer-block {
+  margin-top: 0.75rem;
+  padding-top: 0.75rem;
+  border-top: 1px dashed var(--border);
+  width: 100%;
+}
+
+.face-sublabel {
+  display: block;
+  font-size: 0.65rem;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--text-muted);
+  font-weight: 700;
+  margin-bottom: 0.25rem;
+}
+
+.type-answer-form {
+  display: flex;
+  gap: 0.5rem;
+  margin: 0.75rem 0 1.25rem;
+}
+
+.type-answer-form input {
+  flex: 1;
+  font-family: inherit;
+  font-size: 0.9rem;
+  padding: 0.6rem 0.8rem;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--inset);
+  color: var(--text);
+}
+
+.type-answer-form input:focus {
+  outline: none;
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px rgba(204, 255, 51, 0.2);
+}
+
+.type-answer-form button {
+  cursor: pointer;
+  background: var(--accent);
+  color: var(--accent-contrast);
+  border: 1px solid transparent;
+  border-radius: 8px;
+  padding: 0.6rem 1.1rem;
+  font-size: 0.9rem;
+  font-weight: 700;
+}
+
+.type-answer-form button:hover {
+  background: #d9ff66;
+}
+
 .flashcard-face p {
   margin: 0;
   font-size: 1.1rem;
   line-height: 1.5;
   max-height: 100%;
   overflow-y: auto;
+}
+
+.your-answer-block p {
+  font-size: 0.9rem;
+  color: var(--text-muted);
+  font-style: italic;
 }
 
 .flip-hint {

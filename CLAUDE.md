@@ -100,6 +100,15 @@ site hosted on **GitHub Pages**.
 
 ## Feature conventions
 
+- **"Type my answer" mode** (`type-answer-toggle`) is an optional Review UI
+  mode, not a per-card data field — it applies uniformly to whatever card is
+  showing. Typing a response and submitting (Enter or the Check button)
+  reveals the card and shows what you typed next to the correct answer for
+  self-comparison (`your-answer-block`); it never auto-grades. Any code path
+  that advances/changes the current card (next/prev/mark/shuffle/deck or due
+  filter change/re-entering Review) must call `resetTypedAnswer()` alongside
+  resetting `isFlipped`, or a stale typed answer will bleed into the next
+  card.
 - **Review queue defaults to due cards only** (`sr.due <= today`), oldest
   due first; the "Due only" checkbox and the "Review anyway" fallback button
   (shown only when due-filtering produced an empty queue but cards exist)
