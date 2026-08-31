@@ -67,8 +67,74 @@ site hosted on **GitHub Pages**.
   flash-of-wrong-theme on reload. Keep that inline script in sync with
   `script.js`'s theme logic if either changes.
 
+## Data model & localStorage keys
+
+- `ai-dev-flashcards-deck` — the card array. Each card: `{ id, question,
+  answer, difficulty, deck, sr }`, where `sr = { ease, interval, reps, due,
+  totalReviews }` drives spaced repetition (SM-2: `ease` starts at 2.5 and
+  is clamped to a 1.3 minimum, `interval` is whole days, `due` is a
+  `YYYY-MM-DD` string, `reps` is *consecutive correct* reviews so it resets
+  to 0 on a fail, `totalReviews` counts *all* attempts and is what
+  distinguishes "New" — never attempted — from "Learning" — attempted but
+  not yet mastered). A card is "Mastered" once `interval >= 21` days.
+  `normalizeCard()` in `script.js` is the single migration path for old
+  shapes (a legacy `status: "known"/"unknown"` field, or an `sr` object
+  missing `totalReviews`) — `loadCards()` always writes the migrated result
+  straight back to storage so the persisted data and the in-memory `cards`
+  array never drift apart. Extend `normalizeCard()`, not ad hoc checks
+  elsewhere, if the shape changes again.
+- `ai-dev-flashcards-stats` — `{ log: { "YYYY-MM-DD": { total, correct } } }`,
+  one entry per day a review happened. Streak/accuracy/chart are all derived
+  from this at render time in `renderStats()`, nothing is pre-aggregated.
+- `ai-dev-flashcards-theme` — `"light"` or `"dark"`.
+- **Date math must go through `todayStr()`/`addDays()`/`daysBetween()`** in
+  `script.js`, never raw `Date` arithmetic. `todayStr()` reflects the user's
+  *local* calendar day; `addDays`/`daysBetween` work in UTC internally on
+  parsed `Y-M-D` parts purely to keep calendar-day math immune to timezone
+  offset and DST — mixing local-time parsing with `toISOString()` output
+  (the original implementation) silently shifted due dates by a day
+  depending on the system's UTC offset, which broke the review queue.
+- Decks are freeform strings, not a separate managed list — `getDeckNames()`
+  derives the set from whatever cards currently have. Don't add a decks
+  table/store; keep deriving.
+
+## Feature conventions
+
+- **Review queue defaults to due cards only** (`sr.due <= today`), oldest
+  due first; the "Due only" checkbox and the "Review anyway" fallback button
+  (shown only when due-filtering produced an empty queue but cards exist)
+  are the escape hatches. Marking a card via `markCurrent(quality)` runs
+  SM-2 (`quality` 5 = Known, 2 = Still Learning) and re-renders from the
+  live due-filtered deck, which is what makes answered cards fall out of
+  the queue automatically — don't reintroduce manual index-increment logic.
+- **Delete uses an undo toast, not `window.confirm`** (`showUndoToast()`,
+  6-second window) — the card is actually removed from `cards`/storage
+  immediately and spliced back in on Undo. Import's merge-vs-replace choice
+  still uses `window.confirm` since it's a one-off decision, not a
+  reversible-by-default action.
+- **Import parsing lives in `importCardsFromJsonText(text)`**, kept separate
+  from the file-input's `change` handler on purpose — it's the seam to hook
+  in tests or alternate input sources without touching DOM wiring.
+- **Bulk add format is `Question | Answer` per line** — one pipe-delimited
+  pair per line, malformed lines are skipped and reported, not silently
+  dropped or fatal.
+- **PWA files** (`manifest.json`, `service-worker.js`, `icon.svg`) sit
+  alongside the app files, referenced with relative paths so they work
+  under any subpath (e.g. GitHub Pages project sites). Service worker
+  registration is guarded to `https:`/`localhost` only — it intentionally
+  no-ops on `file://` rather than throwing.
+
 ## Testing / verification
 
 - There is no test framework and none should be added unless asked.
 - Verify changes by opening `index.html` in a browser and exercising the
-  feature manually.
+  feature manually. For anything touching scheduling/dates, also check
+  behavior isn't timezone-dependent (see the date-math note above) — that
+  exact bug previously hid behind "looks fine in code review."
+- Headless-Chrome + Chrome DevTools Protocol (driven via a PowerShell
+  `ClientWebSocket`, since this environment has no Node/Python) is the
+  established way to drive real interactions for verification when asked
+  to test in Chrome. `DOM.setFileInputFiles` is unreliable/hangs in this
+  Chrome build — to test a file `<input>`, construct a real `File` via
+  `DataTransfer` and assign it to `input.files` directly in page-context JS
+  instead.

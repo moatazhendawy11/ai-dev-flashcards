@@ -3,7 +3,11 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#0a0a0b">
 <title>AI Dev Flashcards</title>
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icon.svg">
+<link rel="manifest" href="manifest.json">
 <script>
   (function () {
     try {
@@ -20,20 +24,23 @@
 </head>
 <body>
 
+<div id="sr-announcer" class="visually-hidden" aria-live="polite"></div>
+
 <header class="app-header">
   <button id="theme-toggle" class="theme-toggle" type="button" aria-label="Switch to light theme">&#9728;</button>
   <h1>AI Dev Flashcards</h1>
   <p class="subtitle">Product development with AI &mdash; Claude, VS Code, Git &amp; GitHub</p>
   <nav class="view-switch">
-    <button id="nav-manage" class="nav-btn" type="button" aria-pressed="true">Manage Cards</button>
+    <button id="nav-manage" class="nav-btn" type="button" aria-pressed="true">Manage</button>
     <button id="nav-review" class="nav-btn" type="button" aria-pressed="false">Review</button>
+    <button id="nav-stats" class="nav-btn" type="button" aria-pressed="false">Stats</button>
   </nav>
 </header>
 
 <main>
 
   <!-- Manage view -->
-  <section id="view-manage" class="view">
+  <section id="view-manage" class="view" tabindex="-1">
 
     <form id="card-form" class="card-form">
       <h2 id="form-title">Add a new card</h2>
@@ -44,12 +51,22 @@
       <label for="answer-input">Answer</label>
       <textarea id="answer-input" required placeholder="e.g. git init"></textarea>
 
-      <label for="difficulty-input">Difficulty</label>
-      <select id="difficulty-input">
-        <option value="easy">Easy</option>
-        <option value="medium" selected>Medium</option>
-        <option value="hard">Hard</option>
-      </select>
+      <div class="form-row">
+        <div class="form-field">
+          <label for="difficulty-input">Difficulty</label>
+          <select id="difficulty-input">
+            <option value="easy">Easy</option>
+            <option value="medium" selected>Medium</option>
+            <option value="hard">Hard</option>
+          </select>
+        </div>
+
+        <div class="form-field">
+          <label for="deck-input">Deck</label>
+          <input list="deck-options" id="deck-input" placeholder="General" autocomplete="off">
+          <datalist id="deck-options"></datalist>
+        </div>
+      </div>
 
       <div class="form-actions">
         <button type="submit" id="form-submit-btn">Add Card</button>
@@ -58,21 +75,56 @@
       <input type="hidden" id="editing-id">
     </form>
 
+    <details class="bulk-add">
+      <summary>Bulk add cards</summary>
+      <div class="bulk-add-body">
+        <label for="bulk-input">One card per line, formatted as <code>Question | Answer</code></label>
+        <textarea id="bulk-input" placeholder="What is a merge conflict? | When Git can't auto-reconcile changes to the same lines.&#10;What does HEAD refer to? | The current commit your working directory is on."></textarea>
+        <div class="form-actions">
+          <button type="button" id="bulk-add-btn">Add Cards</button>
+        </div>
+        <p id="bulk-add-result" class="bulk-add-result" hidden></p>
+      </div>
+    </details>
+
     <div class="deck-summary" id="deck-summary"></div>
+
+    <div class="list-controls">
+      <input type="search" id="search-input" placeholder="Search questions and answers&hellip;" aria-label="Search cards">
+      <select id="deck-filter" aria-label="Filter by deck">
+        <option value="">All decks</option>
+      </select>
+      <select id="sort-select" aria-label="Sort cards">
+        <option value="added">Order added</option>
+        <option value="difficulty">Difficulty</option>
+        <option value="due">Due soonest</option>
+        <option value="alpha">Alphabetical</option>
+      </select>
+    </div>
 
     <ul id="card-list" class="card-list"></ul>
     <p id="manage-empty" class="empty-state" hidden>No cards yet. Add your first card above.</p>
+    <p id="manage-no-results" class="empty-state" hidden>No cards match your search/filter.</p>
+
+    <div class="io-row">
+      <button id="export-btn" type="button" class="io-btn">Export deck (.json)</button>
+      <label class="io-btn io-file-label" for="import-input">Import deck (.json)</label>
+      <input type="file" id="import-input" accept="application/json" class="visually-hidden">
+    </div>
 
   </section>
 
   <!-- Review view -->
-  <section id="view-review" class="view" hidden>
+  <section id="view-review" class="view" tabindex="-1" hidden>
 
     <div class="review-controls">
       <div class="review-controls-left">
+        <select id="review-deck-filter" aria-label="Review a specific deck">
+          <option value="">All decks</option>
+        </select>
         <label class="filter-label">
-          <input type="checkbox" id="filter-unknown">
-          Only review "Still learning"
+          <input type="checkbox" id="filter-due" checked>
+          Due only
         </label>
         <button id="btn-shuffle" type="button" class="shuffle-btn">Shuffle</button>
       </div>
@@ -96,7 +148,7 @@
         </div>
       </div>
 
-      <p class="flip-hint">Click the card or press Space to flip</p>
+      <p class="flip-hint">Space/click to flip &middot; K known &middot; S still learning &middot; &larr;/&rarr; navigate</p>
 
       <div class="review-actions">
         <button id="btn-still-learning" class="btn-unknown" type="button">Still Learning</button>
@@ -110,14 +162,50 @@
 
     </div>
 
-    <p id="review-empty" class="empty-state" hidden>No cards to review. Add some cards, or turn off the filter.</p>
+    <div id="review-empty" class="empty-state" hidden>
+      <p id="review-empty-text">No cards to review. Add some cards, or turn off the filter.</p>
+      <button id="btn-review-anyway" type="button" class="io-btn" hidden>Review anyway (ignore due dates)</button>
+    </div>
 
+  </section>
+
+  <!-- Stats view -->
+  <section id="view-stats" class="view" tabindex="-1" hidden>
+    <div class="stats-grid">
+      <div class="stat-tile">
+        <span class="stat-value" id="stat-reviewed-today">0</span>
+        <span class="stat-label">Reviewed today</span>
+      </div>
+      <div class="stat-tile">
+        <span class="stat-value" id="stat-streak">0</span>
+        <span class="stat-label">Day streak</span>
+      </div>
+      <div class="stat-tile">
+        <span class="stat-value" id="stat-accuracy">&mdash;</span>
+        <span class="stat-label">7-day accuracy</span>
+      </div>
+    </div>
+
+    <div class="stats-breakdown">
+      <div class="stat-row"><span>New</span><strong id="stat-new">0</strong></div>
+      <div class="stat-row"><span>Learning</span><strong id="stat-learning">0</strong></div>
+      <div class="stat-row"><span>Mastered</span><strong id="stat-mastered">0</strong></div>
+      <div class="stat-row"><span>Due now</span><strong id="stat-due">0</strong></div>
+    </div>
+
+    <h2 class="stats-subheading">Last 7 days</h2>
+    <div class="stats-chart" id="stats-chart"></div>
   </section>
 
 </main>
 
+<div id="undo-toast" class="undo-toast" hidden role="status">
+  <span id="undo-toast-text"></span>
+  <button id="undo-toast-btn" type="button">Undo</button>
+</div>
+
 <footer class="app-footer">
-  <p>Your deck is saved automatically in this browser.</p>
+  <p>Your deck is saved automatically in this browser. Works offline once installed.</p>
 </footer>
 
 <script src="script.js"></script>

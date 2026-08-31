@@ -1,0 +1,13 @@
+{
+  "name": "AI Dev Flashcards",
+  "short_name": "Flashcards",
+  "description": "Flashcards for learning AI-assisted product development with Claude, VS Code, Git and GitHub.",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#0a0a0b",
+  "theme_color": "#0a0a0b",
+  "icons": [
+    { "src": "icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" }
+  ]
+}
