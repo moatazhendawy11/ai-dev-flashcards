@@ -1,0 +1,667 @@
+:root {
+  --bg: #0a0a0b;
+  --surface: #151518;
+  --surface-2: #1e1e22;
+  --inset: #050506;
+  --border: #2b2b30;
+  --border-strong: #3d3d44;
+  --text: #f3f3f1;
+  --text-muted: #9d9da5;
+
+  --accent: #ccff33;
+  --accent-contrast: #0a0a0b;
+
+  --known: #34d399;
+  --known-bg: rgba(52, 211, 153, 0.16);
+  --unknown: #fb923c;
+  --unknown-bg: rgba(251, 146, 60, 0.16);
+  --danger: #fb7185;
+  --danger-bg: rgba(251, 113, 133, 0.16);
+
+  --diff-easy: #22d3ee;
+  --diff-easy-bg: rgba(34, 211, 238, 0.16);
+  --diff-medium: #fbbf24;
+  --diff-medium-bg: rgba(251, 191, 36, 0.16);
+  --diff-hard: #f472b6;
+  --diff-hard-bg: rgba(244, 114, 182, 0.16);
+
+  --radius: 10px;
+  --shadow: 0 4px 18px rgba(0, 0, 0, 0.45);
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
+
+/* ---- Header ---- */
+
+.app-header {
+  text-align: center;
+  padding: 2.25rem 1rem 1.5rem;
+  background: var(--bg);
+  border-bottom: 1px solid var(--border);
+}
+
+.app-header h1 {
+  margin: 0 0 0.4rem;
+  font-size: 1.65rem;
+  letter-spacing: 0.02em;
+  color: var(--text);
+}
+
+.app-header h1::after {
+  content: "_";
+  color: var(--accent);
+}
+
+.subtitle {
+  margin: 0 0 1.5rem;
+  color: var(--text-muted);
+  font-size: 0.9rem;
+}
+
+.view-switch {
+  display: inline-flex;
+  gap: 0.35rem;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  padding: 0.3rem;
+  border-radius: 999px;
+}
+
+.nav-btn {
+  border: none;
+  background: transparent;
+  color: var(--text-muted);
+  padding: 0.5rem 1.25rem;
+  border-radius: 999px;
+  font-size: 0.85rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  cursor: pointer;
+  transition: background 0.15s ease, color 0.15s ease;
+}
+
+.nav-btn:hover {
+  color: var(--text);
+  background: var(--surface-2);
+}
+
+.nav-btn[aria-pressed="true"] {
+  background: var(--accent);
+  color: var(--accent-contrast);
+}
+
+.nav-btn[aria-pressed="true"]:hover {
+  background: var(--accent);
+}
+
+main {
+  flex: 1;
+  width: 100%;
+  max-width: 640px;
+  margin: 0 auto;
+  padding: 1.75rem 1rem 3rem;
+}
+
+.view[hidden] {
+  display: none;
+}
+
+/* ---- Form ---- */
+
+.card-form {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 1.25rem;
+  box-shadow: var(--shadow);
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+  margin-bottom: 1.5rem;
+}
+
+.card-form h2 {
+  margin: 0 0 0.35rem;
+  font-size: 1rem;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--text);
+}
+
+.card-form label {
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: var(--text-muted);
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+}
+
+.card-form textarea,
+.card-form select {
+  width: 100%;
+  font-family: inherit;
+  font-size: 0.95rem;
+  padding: 0.65rem 0.8rem;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--inset);
+  color: var(--text);
+}
+
+.card-form textarea {
+  min-height: 3.5rem;
+  resize: vertical;
+}
+
+.card-form select {
+  width: fit-content;
+  max-width: 100%;
+  cursor: pointer;
+}
+
+.card-form textarea::placeholder {
+  color: var(--text-muted);
+}
+
+.card-form textarea:focus,
+.card-form select:focus {
+  outline: none;
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px rgba(204, 255, 51, 0.2);
+}
+
+.form-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+  margin-top: 0.35rem;
+}
+
+.form-actions button {
+  cursor: pointer;
+  font-size: 0.9rem;
+  font-weight: 600;
+  padding: 0.6rem 1.2rem;
+  border-radius: 8px;
+  border: 1px solid transparent;
+  transition: background 0.15s ease, opacity 0.15s ease;
+}
+
+#form-submit-btn {
+  background: var(--accent);
+  color: var(--accent-contrast);
+}
+
+#form-submit-btn:hover {
+  background: #d9ff66;
+}
+
+#form-submit-btn:disabled {
+  background: var(--surface-2);
+  color: var(--text-muted);
+  cursor: not-allowed;
+}
+
+#form-cancel-btn {
+  background: transparent;
+  border-color: var(--border-strong);
+  color: var(--text-muted);
+}
+
+#form-cancel-btn:hover {
+  background: var(--surface-2);
+  color: var(--text);
+}
+
+/* ---- Deck summary + list ---- */
+
+.deck-summary {
+  font-size: 0.85rem;
+  color: var(--text-muted);
+  margin-bottom: 0.75rem;
+}
+
+.card-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+}
+
+.card-row {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-left: 4px solid transparent;
+  border-radius: var(--radius);
+  padding: 0.9rem 1rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.card-row.difficulty-easy {
+  border-left-color: var(--diff-easy);
+}
+
+.card-row.difficulty-medium {
+  border-left-color: var(--diff-medium);
+}
+
+.card-row.difficulty-hard {
+  border-left-color: var(--diff-hard);
+}
+
+.card-row.difficulty-easy .card-row-question {
+  color: var(--diff-easy);
+}
+
+.card-row.difficulty-medium .card-row-question {
+  color: var(--diff-medium);
+}
+
+.card-row.difficulty-hard .card-row-question {
+  color: var(--diff-hard);
+}
+
+.card-row-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 0.75rem;
+}
+
+.card-row-text {
+  min-width: 0;
+  flex: 1;
+}
+
+.card-row-question {
+  font-weight: 600;
+  margin: 0 0 0.25rem;
+  overflow-wrap: break-word;
+}
+
+.card-row-answer {
+  margin: 0;
+  color: var(--text-muted);
+  font-size: 0.88rem;
+  overflow-wrap: break-word;
+}
+
+.status-badge {
+  flex-shrink: 0;
+  font-size: 0.72rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+  padding: 0.25rem 0.6rem;
+  border-radius: 999px;
+  white-space: nowrap;
+}
+
+.status-badge.known {
+  background: var(--known-bg);
+  color: var(--known);
+}
+
+.status-badge.unknown {
+  background: var(--unknown-bg);
+  color: var(--unknown);
+}
+
+.status-badge.difficulty-easy {
+  background: var(--diff-easy-bg);
+  color: var(--diff-easy);
+}
+
+.status-badge.difficulty-medium {
+  background: var(--diff-medium-bg);
+  color: var(--diff-medium);
+}
+
+.status-badge.difficulty-hard {
+  background: var(--diff-hard-bg);
+  color: var(--diff-hard);
+}
+
+.badge-row {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 0.35rem;
+  flex-shrink: 0;
+}
+
+.card-row-actions {
+  display: flex;
+  gap: 0.5rem;
+}
+
+.card-row-actions button {
+  cursor: pointer;
+  font-size: 0.8rem;
+  font-weight: 600;
+  padding: 0.35rem 0.75rem;
+  border-radius: 6px;
+  border: 1px solid var(--border-strong);
+  background: transparent;
+  color: var(--text-muted);
+  transition: background 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+}
+
+.card-row-actions button:hover {
+  background: var(--surface-2);
+  color: var(--text);
+}
+
+.card-row-actions .delete-btn:hover {
+  background: var(--danger-bg);
+  border-color: var(--danger);
+  color: var(--danger);
+}
+
+.empty-state {
+  text-align: center;
+  color: var(--text-muted);
+  padding: 2.5rem 1rem;
+  border: 1px dashed var(--border);
+  border-radius: var(--radius);
+}
+
+/* ---- Review ---- */
+
+.review-controls {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 1.25rem;
+  font-size: 0.85rem;
+  color: var(--text-muted);
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.review-controls-left {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  flex-wrap: wrap;
+}
+
+.filter-label {
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+  cursor: pointer;
+}
+
+.filter-label input {
+  accent-color: var(--accent);
+  width: 1rem;
+  height: 1rem;
+}
+
+.shuffle-btn {
+  cursor: pointer;
+  background: transparent;
+  border: 1px solid var(--border-strong);
+  color: var(--text-muted);
+  padding: 0.3rem 0.7rem;
+  border-radius: 999px;
+  font-size: 0.75rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+  transition: background 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+}
+
+.shuffle-btn:hover {
+  background: var(--surface-2);
+  color: var(--text);
+}
+
+.shuffle-btn.active {
+  border-color: var(--accent);
+  color: var(--accent);
+}
+
+.review-progress {
+  font-weight: 700;
+  color: var(--text);
+}
+
+.review-status-label {
+  display: block;
+  width: fit-content;
+  margin: 0 auto 0.75rem;
+}
+
+.flashcard {
+  perspective: 1200px;
+  height: 260px;
+  cursor: pointer;
+  outline: none;
+}
+
+.flashcard-inner {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  transition: transform 0.5s;
+  transform-style: preserve-3d;
+}
+
+.flashcard.flipped .flashcard-inner {
+  transform: rotateY(180deg);
+}
+
+.flashcard:focus-visible .flashcard-inner {
+  outline: 3px solid var(--accent);
+  outline-offset: 3px;
+}
+
+.flashcard-face {
+  position: absolute;
+  inset: 0;
+  backface-visibility: hidden;
+  border-radius: var(--radius);
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-top: 4px solid transparent;
+  box-shadow: var(--shadow);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 1.5rem;
+  text-align: center;
+  gap: 0.75rem;
+  overflow: hidden;
+}
+
+.flashcard.difficulty-easy .flashcard-face {
+  border-top-color: var(--diff-easy);
+}
+
+.flashcard.difficulty-medium .flashcard-face {
+  border-top-color: var(--diff-medium);
+}
+
+.flashcard.difficulty-hard .flashcard-face {
+  border-top-color: var(--diff-hard);
+}
+
+.flashcard.difficulty-easy #card-question-text {
+  color: var(--diff-easy);
+}
+
+.flashcard.difficulty-medium #card-question-text {
+  color: var(--diff-medium);
+}
+
+.flashcard.difficulty-hard #card-question-text {
+  color: var(--diff-hard);
+}
+
+.flashcard-back {
+  transform: rotateY(180deg);
+  background: var(--surface-2);
+}
+
+.face-label {
+  position: absolute;
+  top: 0.85rem;
+  left: 1rem;
+  font-size: 0.7rem;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--text-muted);
+  font-weight: 700;
+}
+
+.flashcard-face p {
+  margin: 0;
+  font-size: 1.1rem;
+  line-height: 1.5;
+  max-height: 100%;
+  overflow-y: auto;
+}
+
+.flip-hint {
+  text-align: center;
+  color: var(--text-muted);
+  font-size: 0.82rem;
+  margin: 0.75rem 0 1.25rem;
+}
+
+.review-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+  margin-bottom: 1rem;
+}
+
+.review-actions button {
+  flex: 1 1 140px;
+  cursor: pointer;
+  font-size: 0.9rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.02em;
+  padding: 0.7rem 1rem;
+  border-radius: 8px;
+  border: 1px solid transparent;
+  transition: background 0.15s ease;
+}
+
+.btn-known {
+  background: var(--known-bg);
+  color: var(--known);
+  border-color: rgba(52, 211, 153, 0.4);
+}
+
+.btn-known:hover {
+  background: rgba(52, 211, 153, 0.28);
+}
+
+.btn-unknown {
+  background: var(--unknown-bg);
+  color: var(--unknown);
+  border-color: rgba(251, 146, 60, 0.4);
+}
+
+.btn-unknown:hover {
+  background: rgba(251, 146, 60, 0.28);
+}
+
+.review-nav {
+  display: flex;
+  justify-content: space-between;
+  gap: 0.6rem;
+}
+
+.review-nav button {
+  cursor: pointer;
+  background: transparent;
+  border: 1px solid var(--border-strong);
+  color: var(--text-muted);
+  padding: 0.5rem 1rem;
+  border-radius: 8px;
+  font-size: 0.85rem;
+  font-weight: 600;
+  transition: background 0.15s ease, color 0.15s ease;
+}
+
+.review-nav button:hover:not(:disabled) {
+  background: var(--surface-2);
+  color: var(--text);
+}
+
+.review-nav button:disabled {
+  opacity: 0.35;
+  cursor: not-allowed;
+}
+
+.app-footer {
+  text-align: center;
+  color: var(--text-muted);
+  font-size: 0.78rem;
+  padding: 1.25rem 1rem;
+  border-top: 1px solid var(--border);
+}
+
+/* ---- Responsive: verified usable down to 375px width ---- */
+
+@media (max-width: 480px) {
+  .app-header {
+    padding: 1.75rem 0.75rem 1.25rem;
+  }
+
+  main {
+    padding: 1.25rem 0.75rem 2.5rem;
+  }
+
+  .card-form {
+    padding: 1rem;
+  }
+
+  .flashcard {
+    height: 230px;
+  }
+
+  .flashcard-face {
+    padding: 1.25rem;
+  }
+
+  .flashcard-face p {
+    font-size: 1rem;
+  }
+
+  .review-actions button {
+    flex-basis: 100%;
+  }
+
+  .card-row-top {
+    flex-wrap: wrap;
+  }
+
+  .badge-row {
+    flex-direction: row;
+    align-items: center;
+  }
+}

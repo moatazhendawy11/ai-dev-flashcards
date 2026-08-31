@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AI Dev Flashcards</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<header class="app-header">
+  <h1>AI Dev Flashcards</h1>
+  <p class="subtitle">Product development with AI &mdash; Claude, VS Code, Git &amp; GitHub</p>
+  <nav class="view-switch">
+    <button id="nav-manage" class="nav-btn" type="button" aria-pressed="true">Manage Cards</button>
+    <button id="nav-review" class="nav-btn" type="button" aria-pressed="false">Review</button>
+  </nav>
+</header>
+
+<main>
+
+  <!-- Manage view -->
+  <section id="view-manage" class="view">
+
+    <form id="card-form" class="card-form">
+      <h2 id="form-title">Add a new card</h2>
+
+      <label for="question-input">Question</label>
+      <textarea id="question-input" required placeholder="e.g. What command initializes a git repository?"></textarea>
+
+      <label for="answer-input">Answer</label>
+      <textarea id="answer-input" required placeholder="e.g. git init"></textarea>
+
+      <label for="difficulty-input">Difficulty</label>
+      <select id="difficulty-input">
+        <option value="easy">Easy</option>
+        <option value="medium" selected>Medium</option>
+        <option value="hard">Hard</option>
+      </select>
+
+      <div class="form-actions">
+        <button type="submit" id="form-submit-btn">Add Card</button>
+        <button type="button" id="form-cancel-btn" hidden>Cancel</button>
+      </div>
+      <input type="hidden" id="editing-id">
+    </form>
+
+    <div class="deck-summary" id="deck-summary"></div>
+
+    <ul id="card-list" class="card-list"></ul>
+    <p id="manage-empty" class="empty-state" hidden>No cards yet. Add your first card above.</p>
+
+  </section>
+
+  <!-- Review view -->
+  <section id="view-review" class="view" hidden>
+
+    <div class="review-controls">
+      <div class="review-controls-left">
+        <label class="filter-label">
+          <input type="checkbox" id="filter-unknown">
+          Only review "Still learning"
+        </label>
+        <button id="btn-shuffle" type="button" class="shuffle-btn">Shuffle</button>
+      </div>
+      <span id="review-progress" class="review-progress"></span>
+    </div>
+
+    <div id="review-stage">
+
+      <span id="review-status-label" class="status-badge review-status-label"></span>
+
+      <div id="flashcard" class="flashcard" tabindex="0" role="button" aria-label="Flashcard, press Space or click to flip">
+        <div class="flashcard-inner">
+          <div class="flashcard-face flashcard-front">
+            <span class="face-label">Question</span>
+            <p id="card-question-text"></p>
+          </div>
+          <div class="flashcard-face flashcard-back">
+            <span class="face-label">Answer</span>
+            <p id="card-answer-text"></p>
+          </div>
+        </div>
+      </div>
+
+      <p class="flip-hint">Click the card or press Space to flip</p>
+
+      <div class="review-actions">
+        <button id="btn-still-learning" class="btn-unknown" type="button">Still Learning</button>
+        <button id="btn-known" class="btn-known" type="button">Known</button>
+      </div>
+
+      <div class="review-nav">
+        <button id="btn-prev" type="button">&larr; Previous</button>
+        <button id="btn-next" type="button">Next &rarr;</button>
+      </div>
+
+    </div>
+
+    <p id="review-empty" class="empty-state" hidden>No cards to review. Add some cards, or turn off the filter.</p>
+
+  </section>
+
+</main>
+
+<footer class="app-footer">
+  <p>Your deck is saved automatically in this browser.</p>
+</footer>
+
+<script src="script.js"></script>
+</body>
+</html>
